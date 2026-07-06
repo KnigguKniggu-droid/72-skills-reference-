@@ -220,6 +220,171 @@ Source: `ComposioHQ/awesome-claude-skills`
 
 ---
 
+## Give the Skills to Your AI
+
+Claude Code, Codex, Cursor, and most modern AI coding agents accept skills in a simple XML+YAML block. Every row in this catalog carries the three fields you need to construct one - just wrap them and paste the block into the chat. Claude will pick up the skill's name, description, and intent from context and behave as though the skill is loaded.
+
+### The format
+
+```html
+<skill name="SKILL-NAME">
+---
+name: SKILL-NAME
+description: DESCRIPTION-FROM-CATALOG
+---
+Load SKILL-NAME. PROMPT-FROM-CATALOG.
+```
+
+### Field mapping
+
+| Block field | Catalog source | Example |
+|---|---|---|
+| `SKILL-NAME` | the `Skill` column from the table above | `mcp-builder` |
+| `DESCRIPTION-FROM-CATALOG` | the per-skill description text | `Guide for creating high-quality MCP servers...` |
+| `PROMPT-FROM-CATALOG` | the italic prompt under each card | `Load mcp-builder. Build an MCP server in Python.` |
+
+### Two paths to load a skill
+
+| Skill state | Step 1 | Step 2 |
+|---|---|---|
+| **Pre-loaded** (10 marked `PRE-LOADED`) | Paste the block directly into the chat - nothing to install. | Done. |
+| **Community** (the other 62) | Run the install command from the catalog: `npx skills add <repo>@<skill> --yes` | Paste the block. |
+
+### Two worked examples
+
+**Pre-loaded - paste and go:**
+
+```html
+<skill name="banner-design">
+---
+name: banner-design
+description: Design banners for social media, ads, website heroes, creative assets, and print. 13+ styles with AI-generated visuals.
+---
+Load banner-design. Design a website hero banner for an AI agent platform in glassmorphism style.
+```
+
+**Community - install then paste:**
+
+```html
+<skill name="mcp-builder">
+---
+name: mcp-builder
+description: Guide for creating high-quality MCP servers enabling LLMs to interact with external services. Python (FastMCP) or Node/TypeScript.
+---
+Load mcp-builder. Build an MCP server for the GitHub API in Python using FastMCP.
+```
+
+### All 10 pre-loaded skills - copy-paste-ready
+
+Open this collapsed block, copy any single block, paste into Claude / Codebuff / Codex:
+
+```html
+<skill name="banner-design">
+---
+name: banner-design
+description: Design banners for social media, ads, website heroes, creative assets, and print. 13+ styles with AI-generated visuals.
+---
+Load banner-design. Design a [platform] banner for [purpose] in [style] style.
+
+<skill name="brand">
+---
+name: brand
+description: Brand voice, visual identity, messaging frameworks, asset management, and brand consistency.
+---
+Load brand. Define brand identity for [company/product] with voice, visuals, and messaging.
+
+<skill name="design">
+---
+name: design
+description: Comprehensive design: logos (55 styles), icons (15 styles), banners (22 styles), corporate identity (50 deliverables), social photos, HTML presentations.
+---
+Load design. [action] a [deliverable] for [project] in [style] style.
+
+<skill name="design-system">
+---
+name: design-system
+description: Token architecture, component specifications, CSS variables, spacing/typography scales, strategic slide creation.
+---
+Load design-system. Generate a design system for [project] with 3-layer tokens and component specs.
+
+<skill name="draft">
+---
+name: draft
+description: Write emails and messages in Kartikeya's voice — no em dashes, no fragments, concise and decisive. Built into Codebuff.
+---
+Load draft. Write a [type] to [recipient] about [topic].
+
+<skill name="find-session">
+---
+name: find-session
+description: Locate past Claude Code sessions by keyword and return the exact command to resume them. Built into Codebuff.
+---
+Load find-session. Find the session where we [description]. Or: Resume the session about [topic].
+
+<skill name="pin">
+---
+name: pin
+description: Create pinnable Windows .lnk shortcuts for tools, scripts, or agents with taskbar-pin steps. Built into Codebuff.
+---
+Load pin. Pin [script/tool] to the taskbar/Start menu.
+
+<skill name="slides">
+---
+name: slides
+description: Strategic HTML presentations with Chart.js, design tokens, responsive layouts, and copywriting formulas.
+---
+Load slides. Create a presentation about [topic] for [audience] with [N] slides.
+
+<skill name="ui-styling">
+---
+name: ui-styling
+description: Beautiful UIs with shadcn/ui (Radix + Tailwind), canvas visual designs, dark mode, and accessible components.
+---
+Load ui-styling. Build a [component/page] using shadcn/ui + Tailwind.
+
+<skill name="ui-ux-pro-max">
+---
+name: ui-ux-pro-max
+description: UI/UX intelligence: 50+ styles, 161 palettes, 57 font pairings, 99 UX guidelines, 25 charts, 10 stacks.
+---
+Load ui-ux-pro-max. [plan/build/review] a [project] in [style]. Use --design-system for full recs.
+```
+
+### Power-user shortcut - generate any of the 72 from the catalog data
+
+For the remaining 62 community skills, run the install command first, then build the block with this one-liner. Fill in the three fields from the table below the block:
+
+```bash
+# Bash / Git Bash / PowerShell with WSL
+name="mcp-builder"
+description="Guide for creating high-quality MCP servers enabling LLMs to interact with external services. Python (FastMCP) or Node/TypeScript."
+prompt="Load mcp-builder. Build an MCP server for the GitHub API in Python using FastMCP."
+
+cat <<EOF
+<skill name="$name">
+---
+name: $name
+description: $description
+---
+$prompt
+EOF
+```
+
+Or modify `viz/build.py` to emit all 72 blocks at once - the parser already extracts `n`, `d`, and `pr` for every entry, so wrapping each in the format above is a 10-line addition.
+
+### Send it
+
+| Target | How to deliver |
+|---|---|
+| **Claude Code / Codebuff** | Prefix the conversation with `I invoke the following skill:` then paste the block. Verified working in this session. |
+| **Codex / Cursor** | Paste directly into chat, or save as `.codex/skills/<name>.md` (Codex) or `.cursorrules` (Cursor) for system-level loading. |
+
+> Other chat LLMs (ChatGPT, Gemini, etc.) don't have a built-in skill parser - they see the literal text only. Paste the block in chat and the model will treat the description and prompt as conversational guidance, but it won't auto-activate as a registered skill.
+
+After the skill is invoked once, all subsequent turns in that conversation have the skill's intent and constraints in context - the AI now "knows" the skill.
+
+---
+
 ## Tech Stack
 
 - **HTML5** — single file, no dependencies.
