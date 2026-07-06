@@ -3,8 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>[ SKILLFORGE ] /// DYNAMIC TASKBOARD REV 2.0</title>
+<meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0A0A0A">
+<meta name="description" content="Tactical taskboard for 72 skills. Voice-powered tasks via Whispr, Google Calendar sync, AI recommendations. Real GitHub URLs, click-to-copy install commands, no placeholders.">
+<meta name="author" content="skillforge.dev">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SkillForge /// Dynamic Taskboard">
+<meta property="og:description" content="Tactical taskboard for 72 skills - voice tasks, calendar sync, AI recommendations.">
+<meta property="og:image" content="viz/skillforge_grid.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SkillForge /// Dynamic Taskboard">
+<meta name="twitter:description" content="Tactical taskboard for 72 skills - voice tasks, calendar sync, AI recommendations.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SkillForge /// Dynamic Taskboard REV 2.1 - voice-powered 72-skill planner</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230A0A0A'/><polygon points='16,4 26,9 26,22 16,28 6,22 6,9' fill='none' stroke='%23EAEAEA' stroke-width='1.4'/><rect x='6' y='14' width='20' height='4' fill='%235B9BD5'/></svg>">
+<link rel="canonical" href="https://github.com/KnigguKniggu-droid/72-skills-reference">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -17,14 +30,29 @@
   --text-secondary:#999;
   --text-muted:#555;
   --accent-dawn:#5B9BD5;
+  --accent-dawn-soft:#7AB1DD;
   --accent-glow:rgba(91,155,213,0.15);
+  --accent-edge:rgba(91,155,213,0.55);
   --accent-green:#34d399;
   --accent-rose:#fb7185;
   --border-solid:#EAEAEA;
   --border-subtle:rgba(234,234,234,0.10);
+  --border-focus:rgba(91,155,213,0.85);
   --pastel-tag:#1A1A1A;
   --glass-blur:20px;
   --cubic-editorial:cubic-bezier(0.32,0.72,0,1);
+  --cubic-spring:cubic-bezier(0.34,1.56,0.64,1);
+  --shadow-tactical:0 1px 0 rgba(234,234,234,0.04) inset, 0 12px 24px -6px rgba(0,0,0,0.6);
+  --shadow-accent-tint:0 0 40px rgba(91,155,213,0.18), 0 18px 36px -14px rgba(91,155,213,0.28);
+  --z-grain:1;
+  --z-grid:2;
+  --z-content:5;
+  --z-bento:7;
+  --z-pill:100;
+  --z-overlay:1000;
+  --z-modal:10000;
+  --z-skip:99999;
+  --z-scanlines:99998;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{font-size:16px;scroll-behavior:smooth;background:var(--bg-tactical)}
@@ -35,14 +63,21 @@ body{
 }
 
 /* ═══ SCANLINES ═══ */
-#scanlines{position:fixed;inset:0;z-index:9998;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);opacity:0.6}
+#scanlines{position:fixed;inset:0;z-index:var(--z-scanlines);pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);opacity:0.45}
 /* ═══ GRID OVERLAY ═══ */
-#grid-overlay{position:fixed;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(234,234,234,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(234,234,234,0.03) 1px,transparent 1px);background-size:80px 80px}
+#grid-overlay{position:fixed;inset:0;z-index:var(--z-grid);pointer-events:none;background-image:linear-gradient(rgba(234,234,234,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(234,234,234,0.03) 1px,transparent 1px);background-size:80px 80px}
 /* ═══ CANVAS ═══ */
-#particles{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
+#particles{position:fixed;inset:0;z-index:var(--z-content);pointer-events:none;width:100%;height:100%}
+
+/* ═══ GRAIN OVERLAY (premium noise texture) ═══ */
+#grain{
+  position:fixed;inset:0;z-index:var(--z-overlay);pointer-events:none;
+  opacity:0.20;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.07 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
 
 /* ═══ HERO ═══ */
-.hero{position:relative;z-index:10;max-width:1600px;margin:0 auto;padding:100px 48px 60px}
+.hero{position:relative;z-index:var(--z-bento);max-width:1600px;margin:0 auto;padding:100px 48px 60px}
 .hero-tag{display:block;font-size:0.7rem;font-weight:700;color:var(--accent-dawn);letter-spacing:0.18em;text-transform:uppercase;margin-bottom:24px;font-family:'JetBrains Mono',monospace}
 .hero h1{font-family:'Geist',sans-serif;font-size:clamp(2rem,3.5vw,4rem);font-weight:800;line-height:0.95;letter-spacing:-0.05em;color:var(--text-phosphor);max-width:900px}
 .hero h1 .strike .char{color:var(--accent-dawn)}
@@ -53,7 +88,7 @@ body{
 .hero .sub strong{color:var(--text-phosphor);font-weight:500}
 
 /* ═══ FLOATING GLASS PILL TOPBAR ═══ */
-.topbar-wrap{position:sticky;top:20px;z-index:100;display:flex;justify-content:center;padding:0 20px;margin-bottom:40px}
+.topbar-wrap{position:sticky;top:20px;z-index:var(--z-pill);display:flex;justify-content:center;padding:0 20px;margin-bottom:40px}
 .topbar{background:rgba(10,10,10,0.78);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--border-subtle);border-radius:9999px;padding:6px 16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;max-width:100%}
 .topbar-brand{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.08em;color:var(--text-phosphor);white-space:nowrap}
 .topbar-logo{width:20px;height:20px;color:var(--accent-dawn)}
@@ -64,7 +99,7 @@ body{
 .topbar .cnt{font-size:0.52rem;color:var(--text-muted);white-space:nowrap;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em}
 
 /* ═══ BENTO GRID ═══ */
-.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:1px;background:var(--border-solid);border:1px solid var(--border-solid);max-width:1600px;margin:0 auto 80px;position:relative;z-index:2}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:1px;background:var(--border-solid);border:1px solid var(--border-solid);max-width:1600px;margin:0 auto 80px;position:relative;z-index:var(--z-bento)}
 .span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
 
 /* ═══ DOUBLE-BEZEL PANEL ═══ */
@@ -92,8 +127,10 @@ body{
 .skill-mini .sm-gh{border-left:2px solid var(--accent-dawn);padding:6px 10px;font-size:0.52rem;word-break:break-all}
 .skill-mini .sm-gh a{color:var(--text-phosphor);text-decoration:none;font-family:'JetBrains Mono',monospace}
 .skill-mini .sm-gh a:hover{color:var(--accent-dawn)}
-.skill-mini .sm-cmd{cursor:pointer;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);padding:8px 0;position:relative;transition:color 0.3s}
+.skill-mini .sm-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.skill-mini .sm-cmd{cursor:pointer;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);padding:8px 0;margin:0;position:relative;transition:color 0.3s var(--cubic-editorial),background 0.3s var(--cubic-editorial);background:transparent;border-left:1px solid transparent;border-right:1px solid transparent;text-align:left;width:100%;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;-webkit-tap-highlight-color:transparent;appearance:none;-webkit-appearance:none}
 .skill-mini .sm-cmd:hover{color:var(--accent-dawn)}
+.skill-mini .sm-cmd:focus-visible{outline:1px solid var(--border-focus);outline-offset:2px;color:var(--accent-dawn)}
 .skill-mini .sm-cmd .cmd-text{font-size:0.56rem;word-break:break-all;font-family:'JetBrains Mono',monospace}
 .skill-mini .sm-cmd .cmd-lbl{position:absolute;top:6px;right:0;font-size:0.42rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em}
 .skill-mini .sm-cmd .cmd-lbl.copied{color:var(--accent-dawn)}
@@ -124,6 +161,10 @@ body{
 
 /* ═══ TASK CARDS ═══ */
 .task-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border-solid);margin-bottom:6px;transition:all 0.2s;background:var(--bg-tactical);border-radius:0}
+.task-card.done{opacity:0.5}
+.task-card .task-name.done{text-decoration:line-through}
+.task-card .skill-pill{color:var(--accent-dawn);border:1px solid var(--border-subtle);padding:1px 6px;font-size:0.45rem}
+.task-card .synced-pill{color:var(--accent-green)}
 .task-card:hover{border-color:var(--text-muted);background:var(--bg-surface)}
 .task-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
 .task-dot.active{background:var(--accent-dawn);box-shadow:0 0 5px var(--accent-dawn)}
@@ -162,11 +203,101 @@ body{
 
 @media(max-width:1000px){.span-8,.span-6{grid-column:span 12}.span-4{grid-column:span 6}}
 @media(max-width:640px){.span-4{grid-column:span 12}.hero{padding:80px 20px 40px}.hero h1{font-size:1.5rem}}
+
+/* ═══ ASSISTIVE: skip to content ═══ */
+.skip-to-content{
+  position:fixed;top:14px;left:14px;z-index:var(--z-skip);
+  transform:translateY(-180%);
+  padding:9px 16px;background:var(--text-phosphor);color:var(--bg-tactical);
+  font-family:'JetBrains Mono',monospace;font-size:0.7rem;font-weight:700;
+  letter-spacing:0.06em;text-transform:uppercase;text-decoration:none;
+  box-shadow:0 8px 24px rgba(0,0,0,0.6);
+  transition:transform 0.3s var(--cubic-editorial);
+}
+.skip-to-content:focus-visible{transform:translateY(0);outline:2px solid var(--accent-dawn);outline-offset:2px}
+
+/* ═══ GLOBAL FOCUS RING (keyboard-only) ═══ */
+:focus-visible{outline:2px solid var(--border-focus);outline-offset:3px;border-radius:2px}
+
+/* ═══ CARD HOVER STATES - spotlight border + spring lift ═══ */
+.skill-mini-inner{
+  --mx:50%;--my:50%;
+  position:relative;
+}
+.skill-mini-inner::after{
+  content:'';position:absolute;inset:-1px;pointer-events:none;
+  background:radial-gradient(380px circle at var(--mx) var(--my),
+    rgba(91,155,213,0.5) 0%, rgba(91,155,213,0.15) 38%, transparent 62%);
+  -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  padding:1px;opacity:0;transition:opacity 0.35s var(--cubic-editorial);
+  z-index:2;
+}
+.skill-mini-inner:hover::after{opacity:1}
+.skill-mini-inner:hover{
+  box-shadow:var(--shadow-accent-tint);
+  border-color:rgba(91,155,213,0.40);
+}
+
+/* ═══ CHIP focus-visible ═══ */
+.topbar .chip{
+  -webkit-tap-highlight-color:transparent;
+  transition:color .3s var(--cubic-editorial),background .3s var(--cubic-editorial),transform .3s var(--cubic-spring),border-color .3s var(--cubic-editorial);
+}
+.topbar .chip:active{transform:scale(0.96)}
+.topbar .chip:focus-visible{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(91,155,213,0.30)}
+
+/* ═══ BUTTON focus-visible ═══ */
+.btn:focus-visible,.whispr-btn:focus-visible{
+  outline:2px solid var(--border-focus);outline-offset:3px;
+}
+.btn-sm:focus-visible{outline-offset:2px}
+
+/* ═══ INPUT focus-within ═══ */
+.panel-inner input:focus,.panel-inner select:focus{
+  outline:none;border-color:var(--border-focus);
+  box-shadow:0 0 0 1px var(--border-focus);
+}
+
+/* ═══ TABULAR NUMBERS (data-heavy panels) ═══ */
+.stat-num{font-variant-numeric:tabular-nums}
+
+/* ═══ FOOTER EXTENSIONS (legal links + meta) ═══ */
+.site-footer a{color:var(--text-secondary);text-decoration:none;transition:color 0.25s var(--cubic-editorial)}
+.site-footer a:hover,.site-footer a:focus-visible{color:var(--accent-dawn)}
+
+/* ═══ TASK-CARD focus-visible buttons ═══ */
+.task-card:focus-within{border-color:var(--border-focus)}
+.task-card button:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px}
+
+/* ═══ REC-CARD focus ═══ */
+.rec-card:focus-visible{outline:2px solid var(--border-focus);outline-offset:2px;border-color:var(--border-focus);background:var(--bg-surface)}
+
+#whisprOverlay{z-index:var(--z-modal)}
+
+/* ═══ REDUCED MOTION (essential accessibility) ═══ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:0.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.001ms !important;
+    scroll-behavior:auto !important;
+  }
+  .hero h1 .char{opacity:1 !important;transform:none !important;filter:none !important}
+  #grain,#scanlines,#particles{display:none !important}
+  .skill-mini-inner{transform:none !important}
+  .skill-mini-inner::after{display:none !important}
+  .whispr-btn{animation:none !important}
+  #whisprBox{animation:none !important}
+}
 </style>
 </head>
 <body>
 
+<a href="#bento" class="skip-to-content">Skip to content</a>
+
 <div id="scanlines"></div>
+<div id="grain" aria-hidden="true"></div>
 <canvas id="particles"></canvas>
 <div id="grid-overlay"></div>
 
@@ -206,7 +337,7 @@ body{
 </div>
 
 <!-- BENTO GRID -->
-<main class="bento" id="bento">
+<main class="bento" id="bento" tabindex="-1" aria-label="SkillForge taskboard">
 
   <!-- STATS -->
   <div class="panel span-12">
@@ -284,11 +415,13 @@ body{
 
   <!-- FOOTER -->
   <footer class="site-footer" style="padding:14px 24px">
-    <span>SKILLFORGE v2.0</span>
-    <span>SKILLS: <span style="color:var(--accent-dawn)">72</span></span>
-    <span>TASKS: <span id="footerTasks" style="color:var(--accent-dawn)">0</span></span>
-    <span>CAL: <span id="footerCal" style="color:var(--text-muted)">DISCONNECTED</span></span>
+    <span><a href="#bento" style="color:var(--text-muted)">SKILLFORGE v2.1</a></span>
+    <span><a href="skills_reference.html">SKILLS:</a> <span style="color:var(--accent-dawn)">72</span></span>
+    <span><a href="#bento">TASKS:</a> <span id="footerTasks" style="color:var(--accent-dawn)">0</span></span>
+    <span><a href="#bento">CAL:</a> <span id="footerCal" style="color:var(--text-muted)">DISCONNECTED</span></span>
     <span style="color:var(--accent-dawn)">Ctrl+W WHISPR</span>
+    <span><a href="#license">MIT License</a></span>
+    <span><a href="README.md">README</a></span>
   </footer>
 </main>
 
@@ -397,17 +530,17 @@ function renderSkills(){
 
   const grid=document.getElementById('skillGrid');
   grid.innerHTML=f.map((s,i)=>`
-    <div class="skill-mini${s.p?' preloaded':''}">
+    <div class="skill-mini${s.p?' preloaded':''}" role="listitem">
       <div class="skill-mini-inner">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div class="sm-head">
           <span class="sm-name">${h(s.n)}</span>
           <span class="sm-cat">${cats[s.c]||'CORE'}</span>
         </div>
         <div class="sm-desc">${h(s.d)}</div>
         <div class="sm-gh">${s.g?'<a href="'+s.g+'" target="_blank" rel="noopener">'+h(s.g)+'</a>':'Built into Codebuff'}</div>
-        <div class="sm-cmd" onclick="cpCmd(this,'${h(s.cmd).replace(/'/g,"\\'")}')">
+        <button class="sm-cmd" type="button" aria-label="Copy install command" onclick="cpCmd(this,'${h(s.cmd).replace(/'/g,"\\'")}')">
           <span class="cmd-text">${h(s.cmd)}</span><span class="cmd-lbl">COPY</span>
-        </div>
+        </button>
         <div class="sm-tags">${s.t.map(t=>'<span>'+h(t)+'</span>').join('')}</div>
       </div>
     </div>
@@ -425,11 +558,12 @@ function cpCmd(el,text){
 
 function h(s){const d=document.createElement('span');d.textContent=s;return d.innerHTML}
 
-// ═══ 3D CARD TILT ═══
+// ═══ 3D CARD TILT + SPOTLIGHT BORDER + SPRING RETURN ═══
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tiltRects=new WeakMap();
-function tiltEnter(e){const c=e.currentTarget;tiltRects.set(c,c.getBoundingClientRect());c.style.transition='none'}
-function tiltMove(e){const c=e.currentTarget,rect=tiltRects.get(c)||c.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width-.5,y=(e.clientY-rect.top)/rect.height-.5;c.style.setProperty('--tX',(-y*10)+'deg');c.style.setProperty('--tY',(x*10)+'deg')}
-function tiltLeave(e){const c=e.currentTarget;c.style.transition='transform 0.5s var(--cubic-editorial)';c.style.setProperty('--tX','0deg');c.style.setProperty('--tY','0deg');tiltRects.delete(c)}
+function tiltEnter(e){const c=e.currentTarget;tiltRects.set(c,c.getBoundingClientRect());if(!reducedMotion)c.style.transition='none'}
+function tiltMove(e){if(reducedMotion)return;const c=e.currentTarget,rect=tiltRects.get(c)||c.getBoundingClientRect();const x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;const nx=x-.5,ny=y-.5;c.style.setProperty('--tX',(-ny*10).toFixed(2)+'deg');c.style.setProperty('--tY',(nx*10).toFixed(2)+'deg');c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%')}
+function tiltLeave(e){const c=e.currentTarget;c.style.transition=reducedMotion?'none':'transform 0.7s var(--cubic-spring), background 0.4s var(--cubic-editorial), box-shadow 0.45s var(--cubic-editorial), border-color 0.4s var(--cubic-editorial)';c.style.setProperty('--tX','0deg');c.style.setProperty('--tY','0deg');c.style.setProperty('--mx','50%');c.style.setProperty('--my','50%');tiltRects.delete(c)}
 function bindTilt(){document.querySelectorAll('.skill-mini-inner').forEach(ci=>{ci.addEventListener('mouseenter',tiltEnter);ci.addEventListener('mousemove',tiltMove);ci.addEventListener('mouseleave',tiltLeave)})}
 window.addEventListener('resize',()=>{document.querySelectorAll('.skill-mini-inner').forEach(c=>tiltRects.set(c,c.getBoundingClientRect()))});
 
@@ -437,14 +571,17 @@ window.addEventListener('resize',()=>{document.querySelectorAll('.skill-mini-inn
 const heroH1=document.getElementById('hero-h1'),heroTag=document.querySelector('.hero-tag'),heroBlk=document.querySelector('.hero .inline-block');
 let pX=0,pY=0,tX=0,tY=0;
 document.addEventListener('mousemove',e=>{pX=(e.clientX/window.innerWidth-.5)*2;pY=(e.clientY/window.innerHeight-.5)*2});
-function parallaxLoop(){tX+=(pX-tX)*0.05;tY+=(pY-tY)*0.05;if(heroH1)heroH1.style.transform=`translate3d(${tX*10}px,${tY*6}px,0)`;if(heroTag)heroTag.style.transform=`translate3d(${tX*3}px,${tY*2}px,0)`;if(heroBlk)heroBlk.style.transform=`translate3d(${tX*14}px,${tY*8}px,0)`;requestAnimationFrame(parallaxLoop)}
+function parallaxLoop(){tX+=(pX-tX)*0.05;tY+=(pY-tY)*0.05;if(!reducedMotion){if(heroH1)heroH1.style.transform=`translate3d(${tX*10}px,${tY*6}px,0)`;if(heroTag)heroTag.style.transform=`translate3d(${tX*3}px,${tY*2}px,0)`;if(heroBlk)heroBlk.style.transform=`translate3d(${tX*14}px,${tY*8}px,0)`}requestAnimationFrame(parallaxLoop)}
 requestAnimationFrame(parallaxLoop);
 
 // ═══ CANVAS PARTICLE NETWORK ═══
-const pCvs=document.getElementById('particles'),pCtx=pCvs.getContext('2d');
+const pCvs=document.getElementById('particles'),pCtx=pCvs?pCvs.getContext('2d'):null;
 let pW,pH,nodes=[],scrollPaused=false,scrollTO;
 function resizeParticles(){pW=pCvs.width=window.innerWidth;pH=pCvs.height=window.innerHeight;nodes=Array.from({length:45},()=>({x:Math.random()*pW,y:Math.random()*pH,vx:(Math.random()-.5)*0.35,vy:(Math.random()-.5)*0.35,r:Math.random()*1.3+.2,a:Math.random()*.18+.03}))}
-resizeParticles();window.addEventListener('resize',resizeParticles);
+if(!reducedMotion&&pCvs){
+  resizeParticles();window.addEventListener('resize',resizeParticles);
+  window.addEventListener('scroll',()=>{scrollPaused=true;clearTimeout(scrollTO);scrollTO=setTimeout(()=>scrollPaused=false,160)},{passive:true});
+}else if(pCvs){pCvs.style.display='none'}
 window.addEventListener('scroll',()=>{scrollPaused=true;clearTimeout(scrollTO);scrollTO=setTimeout(()=>scrollPaused=false,160)},{passive:true});
 let mxP=-500,myP=-500;document.addEventListener('mousemove',e=>{mxP=e.clientX;myP=e.clientY});
 function drawParticles(){if(scrollPaused){requestAnimationFrame(drawParticles);return}
@@ -488,7 +625,7 @@ function saveTasks(){try{localStorage.setItem('skillforge_tasks',JSON.stringify(
 
 function renderTasks(){const active=tasks.filter(t=>!t.done),done=tasks.filter(t=>t.done),shown=showDone?done:active,list=document.getElementById('taskList');document.getElementById('taskCount').textContent=active.length+' pending';document.getElementById('showDoneBtn').textContent=showDone?'HIDE':'DONE ('+done.length+')';
   if(!shown.length){list.innerHTML='<div style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.6rem">'+(showDone?'No completed tasks.':'No active tasks. Type above or press <span style="color:var(--accent-dawn)">Ctrl+W</span>')+'</div>';return}
-  list.innerHTML=shown.map(t=>'<div class="task-card" style="'+(t.done?'opacity:0.5':'')+'"><div class="task-dot '+(t.done?'done':'active')+'"></div><div class="task-info"><div class="task-name" style="'+(t.done?'text-decoration:line-through':'')+'">'+escHtml(t.name)+'</div><div class="task-meta"><span>'+fmtTime(t.createdAt)+'</span>'+'${t.skill?'<span style="color:var(--accent-dawn);border:1px solid var(--border-subtle);padding:1px 6px;font-size:0.45rem">'+escHtml(t.skill)+'</span>':''}${t.calEventId?'<span style="color:var(--accent-green)">synced</span>':''}</div></div>'+(t.done?'':'<button class="btn btn-sm" onclick="toggleTask('+t.id+')">✓</button>')+'<button class="btn btn-sm btn-danger" onclick="deleteTask('+t.id+')">✕</button></div>').join('')}
+  list.innerHTML=shown.map(t=>'<div class="task-card'+(t.done?' done':'')+'"><div class="task-dot '+(t.done?'done':'active')+'"></div><div class="task-info"><div class="task-name'+(t.done?' done':'')+'">'+escHtml(t.name)+'</div><div class="task-meta"><span>'+fmtTime(t.createdAt)+'</span>'+(t.skill?'<span class="skill-pill">'+escHtml(t.skill)+'</span>':'')+(t.calEventId?'<span class="synced-pill">synced</span>':'')+'</div></div>'+(t.done?'':'<button class="btn btn-sm" type="button" aria-label="Mark task done" onclick="toggleTask('+t.id+')">✓</button>')+'<button class="btn btn-sm btn-danger" type="button" aria-label="Delete task" onclick="deleteTask('+t.id+')">✕</button></div>').join('')}
 
 function updateStats(){const a=tasks.filter(t=>!t.done),d=tasks.filter(t=>t.done);document.getElementById('statTasks').textContent=a.length;document.getElementById('statDone').textContent=d.length;document.getElementById('statCal').textContent=tasks.filter(t=>t.calEventId).length;document.getElementById('footerTasks').textContent=a.length}
 function toggleDoneView(){showDone=!showDone;renderTasks()}
